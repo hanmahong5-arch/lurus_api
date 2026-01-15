@@ -1,0 +1,35 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: lurus-api
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: lurus
+  annotations:
+    # ArgoCD Image Updater annotations
+    argocd-image-updater.argoproj.io/image-list: lurus-api=ghcr.io/hanmahong5-arch/lurus-api
+    argocd-image-updater.argoproj.io/lurus-api.update-strategy: latest
+    argocd-image-updater.argoproj.io/lurus-api.allow-tags: regexp:^(latest|main|v[0-9]+\.[0-9]+\.[0-9]+.*)$
+    argocd-image-updater.argoproj.io/write-back-method: git
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/hanmahong5-arch/lurus-api.git
+    targetRevision: main
+    path: deploy/k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: lurus-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - PruneLast=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
